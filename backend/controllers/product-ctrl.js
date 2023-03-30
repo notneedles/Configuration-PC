@@ -1,0 +1,210 @@
+const Product = require("../models/product-model");
+const ObjectId = require("mongoose").Types.ObjectId;
+
+const msgErrServer =
+  "Une erreur dans le serveur a eu lieu. Veuillez réessayer.";
+const msgErrBodyNotFound = 'Requête invalide, il n\'y a pas de "body".';
+const msgSuccFindProduct = "Un produit a été trouvé.";
+const msgErrProductNotFound = "Aucun produit n'a été trouvé.";
+
+const postProduct = async (req, res) => {
+  const product = req.body;
+
+  if (!product) {
+    return res.status(400).json({
+      success: false,
+      message: msgErrBodyNotFound,
+    });
+  } else {
+    product.name = product.name;
+
+    var takenproductname = await Product.findOne({
+      name: product.name,
+    });
+
+    if (takenproductname) {
+      return res.status(400).json({
+        success: false,
+        message: "Nom du produit déjà utilisé.",
+      });
+    }
+
+    const dbProduct = new Product({...product});
+
+    await dbProduct
+      .save()
+      .then(() => {
+        return res.status(201).json({
+          success: true,
+          message: "Produit enregistré.",
+        });
+      })
+      .catch((err) => {
+        console.log(err);
+        return res.status(400).json({
+          success: false,
+          message: msgErrServer,
+          error: err,
+        });
+      });
+  }
+};
+
+const getProduct = async (req, res) => {
+  const id = req.params.id;
+
+  if (id) {
+    if (ObjectId.isValid(id)) {
+      await Product.findById(id, (err, product) => {
+        if (err) {
+          return res.status(400).json({
+            success: false,
+            message: msgErrServer,
+            error: err,
+          });
+        } else if (!product) {
+          return res.status(404).json({
+            success: false,
+            message: msgErrProductNotFound,
+          });
+        } else {
+          return res.status(200).json({
+            success: true,
+            message: msgSuccFindProduct,
+            product: product,
+          });
+        }
+      })
+        .clone()
+        .catch((err) => console.log(err));
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "L'id est invalide.",
+      });
+    }
+  } else {
+    await Product.find({}, (err, products) => {
+      if (err) {
+        return res.status(400).json({
+          success: false,
+          message: msgErrServer,
+          error: err,
+        });
+      } else if (!products.length) {
+        return res.status(404).json({
+          success: false,
+          message: "Il n'y a pas de produit d'enregistré.",
+        });
+      } else {
+        return res.status(200).json({
+          success: true,
+          products,
+          n: products.length,
+          message:
+            products.length +
+            ` ${
+              products.length > 1
+                ? "produits ont été trouvés."
+                : "produit a été trouvé."
+            }`,
+        });
+      }
+    })
+      .clone()
+      .catch((err) => console.log(err));
+  }
+};
+
+const deleteProduct = async (req, res) => {
+  const id = req.params.id;
+
+  if (id) {
+    if (ObjectId.isValid(id)) {
+      await Product.findByIdAndDelete(id, (err, product) => {
+        if (err) {
+          return res.status(400).json({
+            success: false,
+            message: msgErrServer,
+            error: err,
+          });
+        } else if (!product) {
+          return res.status(404).json({
+            success: false,
+            message: msgErrProductNotFound,
+          });
+        } else {
+          return res.status(200).json({
+            success: true,
+            message: "Produit supprimé.",
+          });
+        }
+      })
+        .clone()
+        .catch((err) => console.log(err));
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "L'ID est invalide.",
+      });
+    }
+  } else {
+    return res.status(400).json({
+      success: false,
+      message: "Aucune ID indiqué.",
+    });
+  }
+};
+
+const editProduct = async (req, res) => {
+  const data = req.body;
+  const id = req.params.id;
+
+  if (!data) {
+    return res.status(400).json({
+      success: false,
+      message: msgErrBodyNotFound,
+    });
+  } else if (id) {
+    if (ObjectId.isValid(id)) {
+      await Product.findByIdAndUpdate(id, data, (err, product) => {
+        if (err) {
+          return res.status(400).json({
+            success: false,
+            message: msgErrServer,
+            error: err,
+          });
+        } else if (!product) {
+          return res.status(404).json({
+            success: false,
+            message: msgErrProductNotFound,
+          });
+        } else {
+          return res.status(200).json({
+            success: true,
+            message: "Produit mis à jour.",
+          });
+        }
+      })
+        .clone()
+        .catch((err) => console.log(err));
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "L'ID est invalide.",
+      });
+    }
+  } else {
+    return res.status(400).json({
+      success: false,
+      message: "Aucune ID indiqué.",
+    });
+  }
+};
+
+module.exports = {
+  postProduct,
+  getProduct,
+  deleteProduct,
+  editProduct,
+};

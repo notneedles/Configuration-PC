@@ -1,0 +1,25 @@
+{
+  "scripts": {
+    "start": "nodemon index.js"
+  },
+  "dependencies": {
+    "ass-to-vtt": "^1.2.0",
+    "axios": "^0.27.2",
+    "bcrypt": "^5.0.1",
+    "cors": "^2.8.5",
+    "cucumber": "^6.0.7",
+    "dotenv": "^16.0.0",
+    "express": "^4.17.3",
+    "express-rate-limit": "^6.3.0",
+    "gravatar": "^1.8.2",
+    "jsonwebtoken": "^8.5.1",
+    "moment": "^2.29.4",
+    "moment-timezone": "^0.5.34",
+    "mongoose": "^6.2.3",
+    "nodemailer": "^6.7.5",
+    "nodemon": "^2.0.19",
+    "npm": "^8.15.1",
+    "puppeteer": "^16.1.0",
+    "translate-google-modified": "^1337.0.0"
+  }
+}
