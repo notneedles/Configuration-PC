@@ -1,0 +1,228 @@
+.card-wrapper {
+  display: flex;
+  justify-content: center;
+
+  .card-large {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+    width: 100%;
+    height: 100%;
+
+    @media only screen and (min-width: 1024px) {
+      min-width: 950px;
+      max-width: 950px;
+    }
+
+    @media only screen and (min-width: 768px) {
+      height: 500px;
+      flex-direction: row;
+    }
+
+    .imgBx {
+      position: relative;
+      user-select: none;
+      width: 100%;
+      height: 50%;
+      background: #212121;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+
+      @media only screen and (min-width: 768px) {
+        width: 50%;
+        height: 100%;
+        border-radius: 0;
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+      }
+
+      .title {
+        padding: 12px;
+        position: absolute;
+        color: #000;
+        opacity: 0.2;
+        font-size: 3.5em;
+        font-weight: 800;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+
+        @media only screen and (min-width: 375px) {
+          font-size: 3.5em;
+        }
+
+        @media only screen and (min-width: 500px) {
+          font-size: 6em;
+        }
+
+        @media only screen and (min-width: 768px) {
+          font-size: 5em;
+        }
+
+        @media only screen and (min-width: 1024px) {
+          font-size: 4em;
+        }
+      }
+
+      img {
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+
+        @media only screen and (min-width: 768px) {
+          position: relative;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+      }
+    }
+
+    .details {
+      display: flex;
+      padding: 24px;
+      height: 100%;
+
+      @media only screen and (min-width: 768px) {
+        width: 50%;
+        height: 100%;
+        padding: 36px;
+      }
+
+      .content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+
+        h2 {
+          margin: 0;
+          padding: 0;
+          font-size: 1.5em;
+          line-height: 1em;
+          color: #444;
+
+          &::first-letter {
+            text-transform: capitalize;
+          }
+
+          @media only screen and (min-width: 768px) {
+            font-size: 1.75em;
+          }
+
+          span {
+            font-size: 0.4em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #999;
+          }
+        }
+
+        p {
+          color: #333;
+          margin-bottom: 12px;
+          font-size: 0.75em;
+          overflow: auto;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          @media only screen and (min-width: 768px) {
+            font-size: 0.7em;
+          }
+
+          &.description {
+            font-size: .7em;
+
+            @media only screen and (min-width: 1024px) {
+              font-size: .8em;
+            }
+          }
+
+          &.product-composants {
+            @media only screen and (min-width: 1024px) {
+              font-size: .8em;
+            }
+          }
+        }
+
+        .product-composants {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+
+          .composants {
+            display: flex;
+            flex-wrap: wrap;
+            user-select: none;
+            gap: 3px;
+
+            @media only screen and (min-width: 768px) {
+              gap: 6px;
+            }
+
+            a {
+              background: var(--interactive);
+              padding: 6px;
+              border-radius: 3px;
+              position: relative;
+              text-decoration: none;
+              color: white;
+              width: fit-content;
+              height: fit-content;
+
+              @media screen and (min-width: 768px) {
+                &:hover {
+                  background: var(--interactive-hover);
+                }
+              }
+            }
+          }
+        }
+
+        h3 {
+          background: #212121;
+          color: white;
+          border-radius: 42px;
+          padding: 6px 12px;
+          text-align: center;
+          user-select: none;
+          width: 100%;
+          font-size: 0.75em;
+
+          @media only screen and (min-width: 500px) {
+            font-size: 1em;
+          }
+
+          @media only screen and (min-width: 768px) {
+            font-size: 1.25em;
+            margin-bottom: 24px;
+          }
+
+          @media only screen and (min-width: 1024px) {
+            font-size: 1.25em;
+          }
+        }
+
+        button {
+          display: none;
+          background: #000;
+          color: #fff;
+          border: none;
+          outline: none;
+          padding: 15px 20px;
+          margin-top: 5px;
+          font-size: 16px;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          font-weight: 600;
+          border-radius: 40px;
+          float: right;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+header {
+  top: 0;
+  width: 100%;
+  position: sticky;
+  z-index: 999;
+
+  .navbar {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: 30px;
+    height: 50px;
+    font-size: 18px;
+    background: var(--background-navbar);
+    user-select: none;
+    z-index: 999;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: rgba(0, 0, 0, 0.24) 0 0 6px;
+
+    @keyframes open {
+      0% {
+        top: 0;
+      }
+    }
+
+    button {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 24px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 24px;
+      border: 0;
+      background-color: transparent;
+      outline: 0;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--text-primary);
+      opacity: 0.7;
+      width: fit-content;
+      transition: opacity 100ms ease-in-out;
+
+      &.logo {
+        opacity: 1;
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      &.active {
+        opacity: 1;
+      }
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    .ul-header {
+      display: none;
+      position: absolute;
+      z-index: 999;
+      top: calc(50px + 12px);
+      right: 12px;
+      border-radius: 6px;
+      box-shadow: rgba(0, 0, 0, 0.24) 0 3px 6px;
+      animation: open 0.2s ease;
+      background: var(--background);
+      
+      .main-nav {
+        display: flex;
+        flex-direction: column;
+        max-width: 100%;
+        max-height: 100%;
+        list-style-type: none;
+        overflow-y: scroll;
+        padding: 12px;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+        
+        li {
+          text-align: center;
+          margin: 12px auto;
+        }
+      }
+    }
+
+    .active {
+      display: block;
+    }
+  }
+
+  //desktop
+  @media screen and (min-width: 850px) {
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 0;
+      height: 60px;
+      align-items: center;
+      padding-inline: 30px;
+
+      .ul-header {
+        position: static;
+        display: block;
+        width: fit-content;
+        height: fit-content;
+        background: transparent;
+        padding: 0;
+        max-width: 100%;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+
+        .main-nav {
+          display: flex;
+          flex-direction: row;
+          height: fit-content;
+          gap: 40px;
+
+          &::before {
+            display: none;
+          }
+
+          li {
+            margin: 0;
+          }
+        }
+      }
+
+      .logo {
+        margin-top: 0;
+      }
+
+      button {
+        display: none;
+      }
+
+      .promo {
+        font-size: 17px;
+      }
+    }
+  }
+}

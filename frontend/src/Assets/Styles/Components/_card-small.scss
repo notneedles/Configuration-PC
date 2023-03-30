@@ -1,0 +1,137 @@
+.home .cards-wrapper {
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.08), 0 0 6px rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+  padding: 24px;
+  width: 100%;
+
+  @media only screen and (min-width: 1024px) {
+    width: 900px;
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    height: fit-content;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-primary);
+    gap: 24px;
+
+    @media only screen and (min-width: 1024px) {
+      gap: 54px;
+    }
+
+    .card {
+      width: 250px;
+      height: 400px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.08), 0 0 6px rgba(0, 0, 0, 0.05);
+      transition: 0.3s transform cubic-bezier(0.155, 1.105, 0.295, 1.12), 0.3s box-shadow,
+        0.3s -webkit-transform cubic-bezier(0.155, 1.105, 0.295, 1.12);
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 6px;
+
+      .imgBx {
+        user-select: none;
+        position: relative;
+        background: #212121;
+        padding: 6px;
+        border-top-left-radius: 6px;
+        border-top-right-radius: 6px;
+
+        .title {
+          position: absolute;
+          top: 0px;
+          left: 24px;
+          color: #000;
+          opacity: 0.2;
+          font-size: 4em;
+          font-weight: 800;
+        }
+
+        img {
+          width: 100%;
+          min-height: 200px;
+          max-height: 200px;
+          object-fit: contain;
+        }
+      }
+
+      .content {
+        padding: 24px;
+
+        .title {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          user-select: none;
+
+          .price {
+            background: #212121;
+            color: white;
+            border-radius: 42px;
+            padding: 6px 12px;
+            font-size: 1em;
+          }
+
+          .rating .star {
+            color: gold;
+            font-size: 18px;
+
+            @media screen and (min-width: 768px) {
+              font-size: 24px;
+            }
+          }
+        }
+
+        .detail {
+          margin-block: 8px;
+
+          .desc {
+            overflow: hidden;
+            height: 54px;
+            font-weight: 300;
+            font-size: 1rem;
+          }
+        }
+
+        .button {
+          position: relative;
+          display: flex;
+          text-align: center;
+        }
+
+        .button a {
+          user-select: none;
+          background-color: #000;
+          border: none;
+          outline: none;
+          padding: 13px 18px;
+          font-size: 16px;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          font-weight: 600;
+          border-radius: 40px;
+          width: 100%;
+          color: white;
+          text-decoration: none;
+          transition: opacity 200ms ease-in-out;
+
+          &:hover {
+            opacity: 0.96;
+          }
+        }
+      }
+
+      @media screen and (min-width: 768px) {
+        &:hover {
+          transform: scale(1.02);
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
+        }
+      }
+    }
+  }
+}

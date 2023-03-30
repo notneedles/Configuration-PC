@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --background: #fafafa;
+  --background-navbar: rgba(250, 250, 250, .6);
+  --border-color: #dadce0;
+  --text-primary: #282828;
+  --text-secondary: #9393a5;
+  --interactive: #b3ccf5;
+  --interactive-hover: hsl(217, 77%, 78%);
+  --error: #bf0000;
+}
+
+// [data-theme="dark"] {
+//   --background: #202124;
+//   --background-navbar: rgba(0, 0, 0, 0.8);
+//   --border-color: #5f6368;
+//   --text-primary: #e8eaed;
+//   --text-secondary: #b0bec5;
+//   --interactive: #0071bc;
+//   --interactive-hover: hsl(204, 100%, 32%);
+//   --error: #bf0000;
+// }
+
+html {
+  height: 100%;
+  background-color: var(--background);
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-display: swap;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
+    "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  letter-spacing: -1px;
+  min-height: 100%;
+  background-color: var(--background);
+  letter-spacing: normal;
+}
+
+button {
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 200ms ease-in-out;
+}
+
+main {
+  // width: 100%;
+  // padding: calc(44px + 24px) 6% 45px;
+  // padding-bottom: 24px;
+
+  position: relative;
+  padding: 24px;
+  
+  @media screen and (min-width: 1024px) {
+    padding: 36px 180px;
+  }
+
+  // @media only screen and (min-width: 1201px) {
+  //   padding: calc(50px + 24px) 6% 45px;
+  //   padding-bottom: 24px;
+  // }
+}
+
+.scrollTop {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 99;
+
+  button {
+    position: relative;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background-color: var(--interactive);
+
+    span {
+      color: var(--text-primary);
+      position: relative;
+      animation: scale 1.5s ease-in-out infinite;
+
+      @keyframes scale {
+        50% {
+          transform: scale(0.7);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+    }
+
+    &:hover {
+      background-color: var(--interactive-hover);
+      transition: background-color 100ms ease-in;
+    }
+  }
+}
+
+.dp-none {
+  display: none;
+}
+
+#loading {
+  color: var(--text-primary);
+}

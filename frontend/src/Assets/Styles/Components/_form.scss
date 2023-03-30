@@ -1,0 +1,98 @@
+form {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+  padding: 16px;
+
+  letter-spacing: normal;
+  text-align: start;
+  font-size: 13px;
+
+  color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: 100%;
+
+  @media only screen and (min-width: 1024px) {
+    width: 600px;
+  }
+
+  .title {
+    border-radius: 4px;
+    padding: 12px 0;
+  }
+
+  .container-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    input,
+    textarea {
+      color: var(--text-primary);
+      background-color: transparent;
+      padding: 12px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      max-width: 100%;
+      min-width: 100%;
+      max-height: 100vh;
+    }
+  }
+
+  .container-checkbox {
+    display: flex;
+    position: absolute;
+    left: 0;
+    bottom: calc(16px * 2);
+    input {
+      cursor: pointer;
+    }
+    label:hover {
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+
+  .container-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+
+    select {
+      width: fit-content;
+      padding: 6px;
+    }
+
+    input[type='submit'], span.action {
+      background-color: var(--interactive);
+      border: 0;
+      border-radius: 4px;
+      padding: 12px;
+      width: fit-content;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background-color 200ms ease-in-out;
+
+      &:hover {
+        background-color: var(--interactive-hover);
+      }
+    }
+    
+    span.action {
+      background-color: var(--border-color);
+      transition: background-color 200ms ease-in-out;
+
+      &:hover {
+        background: var(--interactive-hover);
+      }
+    }
+  }
+}
