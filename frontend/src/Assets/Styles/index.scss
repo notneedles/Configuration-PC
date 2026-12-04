@@ -1,7 +1,14 @@
-@import "./settings.scss";
+@use "./settings";
 
-@import "./Components/card-small", "./Components/card-large", "./Components/wave", "./Components/info", "./Components/form";
+@use "./Components/card-small";
+@use "./Components/card-large";
+@use "./Components/wave";
+@use "./Components/info";
+@use "./Components/form";
 
-@import "./Layouts/nav";
+@use "./Layouts/nav";
 
-@import "./Pages/dashboard", "./Pages/home", "./Pages/legal", "./Pages/card-search";
+@use "./Pages/dashboard";
+@use "./Pages/home";
+@use "./Pages/legal";
+@use "./Pages/card-search";
