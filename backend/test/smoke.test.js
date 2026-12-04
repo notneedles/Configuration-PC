@@ -61,14 +61,22 @@ async function waitForServer(url, timeoutMs = 30000) {
   throw new Error(`server did not start within ${timeoutMs} ms:\n${serverOutput}`);
 }
 
-async function api(method, route, { token, body } = {}) {
+async function api(method, route, { token, body, raw } = {}) {
   const headers = {};
   if (token) headers["x-access-token"] = token;
-  if (body !== undefined) headers["content-type"] = "application/json";
+  if (body !== undefined || raw !== undefined)
+    headers["content-type"] = "application/json";
   const res = await fetch(baseUrl + route, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body:
+      raw !== undefined
+        ? raw
+        : body === undefined
+          ? undefined
+          : JSON.stringify(body),
+    // Every request must get an answer: a hanging route fails the test.
+    signal: AbortSignal.timeout(5000),
   });
   const text = await res.text();
   let json;
@@ -202,8 +210,23 @@ test("API smoke test", async (t) => {
 
     r = await api("POST", "/product", { token: token + "x", body: product });
     assert.equal(r.status, 400);
-    assert.equal(r.json.success, false);
-    assert.equal(r.json.message, "erreur d'authentification");
+    assert.deepEqual(r.json, {
+      success: false,
+      message: "erreur d'authentification",
+    });
+  });
+
+  await t.test("error answers do not contain the error object", async () => {
+    let r = await api("GET", "/user/isloggedin", { token: token + "x" });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, {
+      success: false,
+      message: "Erreur d'authentification.",
+    });
+
+    r = await api("PUT", `/user/${userId}`, { token, raw: "{not json" });
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.json, { success: false, message: "Requête invalide." });
   });
 
   await t.test("create a product", async () => {
@@ -219,6 +242,19 @@ test("API smoke test", async (t) => {
       success: false,
       message: "Nom du produit déjà utilisé.",
     });
+  });
+
+  await t.test("a product name given as an object is refused", async () => {
+    const r = await api("POST", "/product", {
+      token,
+      body: { ...product, name: { $gt: "" } },
+    });
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.json, {
+      success: false,
+      message: "Nom du produit invalide.",
+    });
+    assert.equal(await Product.countDocuments(), 1);
   });
 
   await t.test("list and read the product", async () => {
@@ -391,6 +427,22 @@ test("API smoke test", async (t) => {
       });
     }
     assert.equal((await User.findById(memberId).lean()).password, hashBefore);
+  });
+
+  await t.test("invalid user ids answer 400 quickly", async () => {
+    let r = await api("GET", "/user/not-an-id", { token: memberToken });
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.json, { success: false, message: "L'id est invalide." });
+
+    r = await api("GET", "/user/not-an-id", { token });
+    assert.equal(r.status, 400);
+
+    r = await api("GET", `/user/${new mongoose.Types.ObjectId()}`, { token });
+    assert.equal(r.status, 404);
+    assert.deepEqual(r.json, {
+      success: false,
+      message: "Aucun utilisateur n'a été trouvé.",
+    });
   });
 
   await t.test("change the password, then log in with it", async () => {

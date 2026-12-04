@@ -30,6 +30,20 @@ const apiLimiter = rateLimit({
 });
 app.use('/', apiLimiter, userRouter, productRouter);
 
+// Errors that reach Express (for example a body that is not valid JSON) are
+// logged here and answered with a short JSON message, without their details.
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(status).json({
+    success: false,
+    message: status < 500
+      ? "Requête invalide."
+      : "Une erreur dans le serveur a eu lieu. Veuillez réessayer.",
+  });
+});
+
 const serv = app.listen(process.env.PORT || 3001, (err) => {
   if (err) throw err;
   console.log("Connecté sur le port :", serv.address().port);

@@ -85,37 +85,35 @@ const loginUser = async (req, res) => {
 
 const isUserAuth = async (req, res) => {
   const id = req.user.id;
-  if (id) {
-    await User.findById(id)
-      .then(
-        (user) => {
-          if (!user) {
-            return res.status(200).json({
-              success: false,
-              message: "Erreur d'authentification.",
-            });
-          } else {
-            return res.status(200).json({
-              success: true,
-              user: req.user,
-            });
-          }
-        },
-        (err) => {
-          return res.status(200).json({
-            success: false,
-            error: err,
-            message: "Erreur d'authentification.",
-          });
-        }
-      )
-      .catch((err) => console.log(err));
-  } else {
+  if (!id) {
     return res.status(200).json({
       success: false,
       message: "Erreur d'authentification.",
     });
   }
+
+  let user;
+  try {
+    user = await User.findById(id);
+  } catch (err) {
+    console.error(err);
+    return res.status(200).json({
+      success: false,
+      message: "Erreur d'authentification.",
+    });
+  }
+
+  if (!user) {
+    return res.status(200).json({
+      success: false,
+      message: "Erreur d'authentification.",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    user: req.user,
+  });
 };
 
 // Changes the password of an account. Only the password field of the body is

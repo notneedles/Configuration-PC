@@ -12,7 +12,6 @@ function verifyJWT(req, res, next) {
       if (err)
         return res.status(200).json({
           success: false,
-          error: err,
           message: "Erreur d'authentification.",
         });
       req.user = {};

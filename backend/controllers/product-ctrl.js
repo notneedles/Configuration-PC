@@ -7,6 +7,10 @@ const msgErrBodyNotFound = 'Requête invalide, il n\'y a pas de "body".';
 const msgSuccFindProduct = "Un produit a été trouvé.";
 const msgErrProductNotFound = "Aucun produit n'a été trouvé.";
 
+// A JSON object body (not an array): its fields are used as product fields.
+const isPlainBody = (body) =>
+  typeof body === "object" && body !== null && !Array.isArray(body);
+
 const postProduct = async (req, res) => {
   const product = req.body;
 
@@ -15,12 +19,24 @@ const postProduct = async (req, res) => {
       success: false,
       message: msgErrBodyNotFound,
     });
-  } else {
-    product.name = product.name;
-
-    var takenproductname = await Product.findOne({
-      name: product.name,
+  } else if (!isPlainBody(product) || typeof product.name !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "Nom du produit invalide.",
     });
+  } else {
+    let takenproductname;
+    try {
+      takenproductname = await Product.findOne({
+        name: product.name,
+      });
+    } catch (err) {
+      console.error(err);
+      return res.status(400).json({
+        success: false,
+        message: msgErrServer,
+      });
+    }
 
     if (takenproductname) {
       return res.status(400).json({
@@ -40,11 +56,10 @@ const postProduct = async (req, res) => {
         });
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
         return res.status(400).json({
           success: false,
           message: msgErrServer,
-          error: err,
         });
       });
   }
@@ -72,10 +87,10 @@ const getProduct = async (req, res) => {
             }
           },
           (err) => {
+            console.error(err);
             return res.status(400).json({
               success: false,
               message: msgErrServer,
-              error: err,
             });
           }
         )
@@ -111,10 +126,10 @@ const getProduct = async (req, res) => {
           }
         },
         (err) => {
+          console.error(err);
           return res.status(400).json({
             success: false,
             message: msgErrServer,
-            error: err,
           });
         }
       )
@@ -143,10 +158,10 @@ const deleteProduct = async (req, res) => {
             }
           },
           (err) => {
+            console.error(err);
             return res.status(400).json({
               success: false,
               message: msgErrServer,
-              error: err,
             });
           }
         )
@@ -169,7 +184,7 @@ const editProduct = async (req, res) => {
   const data = req.body;
   const id = req.params.id;
 
-  if (!data) {
+  if (!isPlainBody(data)) {
     return res.status(400).json({
       success: false,
       message: msgErrBodyNotFound,
@@ -192,10 +207,10 @@ const editProduct = async (req, res) => {
             }
           },
           (err) => {
+            console.error(err);
             return res.status(400).json({
               success: false,
               message: msgErrServer,
-              error: err,
             });
           }
         )
