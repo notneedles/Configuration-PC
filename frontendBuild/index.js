@@ -3,10 +3,9 @@ const path = require('path');
 const app = express();
 
 app.use(express.static(path.join(__dirname, 'build')));
-app.use(express.static(path.join(__dirname, 'build/static')));
 
-app.get('/*', function (req, res) {
-  res.sendFile(path.join(__dirname, 'build', 'index.html'));
+app.get('/{*splat}', function (req, res) {
+  res.sendFile('index.html', { root: path.join(__dirname, 'build') });
 });
 
 app.listen(9000, () => console.log("connecté port 9000"));
