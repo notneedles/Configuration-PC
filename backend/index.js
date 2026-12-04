@@ -1,6 +1,5 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit')
-const bodyParser = require('body-parser');
 const cors = require('cors');
 const app = express();
 
@@ -24,8 +23,7 @@ const corsOptions = {
 
 app.use(express.json());
 app.use(cors(corsOptions));
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false }));
 
 const apiLimiter = rateLimit({
   windowMs: 1 * 60 * 60 * 1000,

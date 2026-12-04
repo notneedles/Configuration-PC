@@ -1,11 +1,7 @@
 const User = require("../models/user-model");
 const bcrypt = require("bcrypt");
 const ObjectId = require("mongoose").Types.ObjectId;
-const fetch = require("node-fetch");
 const jwt = require("jsonwebtoken");
-const gravatar = require("gravatar");
-const nodemailer = require("nodemailer");
-const { readFile } = require("fs");
 
 const msgErrServer =
   "Une erreur dans le serveur a eu lieu. Veuillez réessayer.";
