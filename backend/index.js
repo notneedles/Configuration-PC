@@ -4,22 +4,15 @@ const cors = require('cors');
 const app = express();
 
 require("dotenv").config({ path: './.env', quiet: true });
-const db = require('./db');
+require('./db');
 const productRouter = require('./routes/product-router');
 const userRouter = require('./routes/user-router');
-const { ensureToken } = require('./methods');
-const whitelist = ['*'];
+
+// The API is called with a token in the x-access-token header, not with
+// cookies, so every origin is allowed (the request's origin is echoed back).
 const corsOptions = {
-  origin: (origin, callback) => {
-    if (!origin || whitelist.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      callback(null, true);
-      //callback(new Error("Not allowed by CORS"));
-    }
-    optionsSuccessStatus: 200
-  }
-}
+  origin: true,
+};
 
 app.use(express.json());
 app.use(cors(corsOptions));

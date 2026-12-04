@@ -84,6 +84,7 @@ before(async () => {
   });
   userId = user._id.toString();
 
+
   const port = await freePort();
   baseUrl = `http://127.0.0.1:${port}`;
   server = spawn(process.execPath, ["index.js"], {
@@ -278,6 +279,17 @@ test("API smoke test", async (t) => {
 
     r = await api("GET", `/product/${productId}`);
     assert.equal(r.status, 404);
+  });
+
+  await t.test("every origin is allowed by CORS", async () => {
+    const res = await fetch(baseUrl + "/product", {
+      headers: { origin: "https://example.org" },
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(
+      res.headers.get("access-control-allow-origin"),
+      "https://example.org"
+    );
   });
 
   await t.test("unknown path", async () => {

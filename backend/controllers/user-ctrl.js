@@ -9,15 +9,7 @@ const msgErrBodyNotFound = 'Requête invalide, il n\'y a pas de "body".';
 const msgSuccFindAccount = "Un utilisateur a été trouvé.";
 const msgErrUserNotFound = "Aucun utilisateur n'a été trouvé.";
 
-require("dotenv").config({ path: "../.env", quiet: true });
-
-var max = 999999;
-var min = 100000;
-
-var code = Math.floor(Math.random() * (max - min) + min);
-
-
-loginUser = async (req, res) => {
+const loginUser = async (req, res) => {
   const userLoggingIn = req.body;
   if (!userLoggingIn) {
     return res.status(400).json({
@@ -78,7 +70,7 @@ loginUser = async (req, res) => {
   }
 };
 
-isUserAuth = async (req, res) => {
+const isUserAuth = async (req, res) => {
   const id = req.user.id;
   if (id) {
     await User.findById(id)
@@ -113,7 +105,7 @@ isUserAuth = async (req, res) => {
   }
 };
 
-updateUser = async (req, res) => {
+const updateUser = async (req, res) => {
   const user = req.body;
   if (!user) {
     return res.status(400).json({
@@ -162,7 +154,7 @@ updateUser = async (req, res) => {
   }
 };
 
-getUser = async (req, res) => {
+const getUser = async (req, res) => {
   const id = req.params.id;
   if (id) {
     if (ObjectId.isValid(id)) {
