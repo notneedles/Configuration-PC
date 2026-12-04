@@ -2,12 +2,14 @@ const User = require("../models/user-model");
 const bcrypt = require("bcrypt");
 const ObjectId = require("mongoose").Types.ObjectId;
 const jwt = require("jsonwebtoken");
+const { canAccessAccount, isNonEmptyString } = require("../methods");
 
 const msgErrServer =
   "Une erreur dans le serveur a eu lieu. Veuillez réessayer.";
 const msgErrBodyNotFound = 'Requête invalide, il n\'y a pas de "body".';
 const msgSuccFindAccount = "Un utilisateur a été trouvé.";
 const msgErrUserNotFound = "Aucun utilisateur n'a été trouvé.";
+const msgErrAccountForbidden = "Vous n'avez pas accès à ce compte.";
 
 const loginUser = async (req, res) => {
   const userLoggingIn = req.body;
@@ -105,91 +107,105 @@ const isUserAuth = async (req, res) => {
   }
 };
 
+// Changes the password of an account. Only the password field of the body is
+// used; every other field is ignored.
 const updateUser = async (req, res) => {
-  const user = req.body;
-  if (!user) {
+  const body = req.body;
+  if (!body) {
     return res.status(400).json({
       success: false,
-      messsage: msgErrBodyNotFound,
+      message: msgErrBodyNotFound,
     });
-  } else {
-    const id = req.params.id;
-    if (ObjectId.isValid(id)) {
-      if (user.password) {
-        user.password = await bcrypt
-          .hash(user.password, 12)
-          .catch((err) => console.log(err));
-      }
-
-      User.findByIdAndUpdate(id, user)
-        .then(
-          (user) => {
-            if (!user) {
-              return res.status(404).json({
-                success: false,
-                message: msgErrUserNotFound,
-              });
-            } else {
-              return res.status(200).json({
-                success: true,
-                message: `Mot de passe mis à jour.`,
-              });
-            }
-          },
-          (err) => {
-            console.log(err);
-            return res.status(500).json({
-              success: false,
-              message: msgErrServer,
-            });
-          }
-        )
-        .catch((err) => console.log(err));
-    } else {
-      return res.status(404).json({
-        success: false,
-        message: "L'id n'est pas valide.",
-      });
-    }
   }
+
+  const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({
+      success: false,
+      message: "L'id n'est pas valide.",
+    });
+  }
+
+  if (!canAccessAccount(req, id)) {
+    return res.status(403).json({
+      success: false,
+      message: msgErrAccountForbidden,
+    });
+  }
+
+  const password = body.password;
+  if (!isNonEmptyString(password)) {
+    return res.status(400).json({
+      success: false,
+      message: "Mot de passe invalide.",
+    });
+  }
+
+  let user;
+  try {
+    const hash = await bcrypt.hash(password, 12);
+    user = await User.findByIdAndUpdate(id, { password: hash });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: msgErrServer,
+    });
+  }
+
+  if (!user) {
+    return res.status(404).json({
+      success: false,
+      message: msgErrUserNotFound,
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: `Mot de passe mis à jour.`,
+  });
 };
 
+// Returns an account without its password hash.
 const getUser = async (req, res) => {
   const id = req.params.id;
-  if (id) {
-    if (ObjectId.isValid(id)) {
-      await User.findById(id)
-        .then(
-          (user) => {
-            if (!user) {
-              return res.status(404).json({
-                success: false,
-                message: msgErrUserNotFound,
-              });
-            } else {
-              return res.status(200).json({
-                success: true,
-                message: msgSuccFindAccount,
-                user: user,
-              });
-            }
-          },
-          (err) => {
-            return res.status(400).json({
-              success: false,
-              message: msgErrServer,
-              error: err,
-            });
-          }
-        )
-        .catch((err) => console.log(err));
-    }
-  } else {
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "L'id est invalide.",
+    });
+  }
+
+  if (!canAccessAccount(req, id)) {
+    return res.status(403).json({
+      success: false,
+      message: msgErrAccountForbidden,
+    });
+  }
+
+  let user;
+  try {
+    user = await User.findById(id).select("-password");
+  } catch (err) {
+    console.error(err);
     return res.status(400).json({
       success: false,
       message: msgErrServer,
     });
   }
+
+  if (!user) {
+    return res.status(404).json({
+      success: false,
+      message: msgErrUserNotFound,
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: msgSuccFindAccount,
+    user: user,
+  });
 };
 
 module.exports = {

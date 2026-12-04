@@ -12,7 +12,9 @@ const path = require("node:path");
 const { setTimeout: sleep } = require("node:timers/promises");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const User = require("../models/user-model");
+const Product = require("../models/product-model");
 
 const MONGODB_URL =
   process.env.MONGODB_URL || "mongodb://127.0.0.1:27017/configuration-pc-test";
@@ -20,11 +22,16 @@ const JWT_SECRET = "smoke-test-secret";
 const USERNAME = "smoketest";
 const PASSWORD = "first-password";
 const NEW_PASSWORD = "second-password";
+const MEMBER_USERNAME = "member";
+const MEMBER_PASSWORD = "member-password";
+const MEMBER_NEW_PASSWORD = "member-new-password";
 
 let server;
 let serverOutput = "";
 let baseUrl;
 let userId;
+let memberId;
+let memberToken;
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -84,6 +91,21 @@ before(async () => {
   });
   userId = user._id.toString();
 
+  // A second account without admin rights. Its token is signed here with the
+  // test secret (the login route allows one request per 5 seconds). It claims
+  // admin: true, which the server must ignore: only the database counts.
+  const member = await User.create({
+    username: MEMBER_USERNAME,
+    password: await bcrypt.hash(MEMBER_PASSWORD, 12),
+    ip: "127.0.0.1",
+    admin: false,
+  });
+  memberId = member._id.toString();
+  memberToken = jwt.sign(
+    { id: memberId, username: MEMBER_USERNAME, admin: true },
+    JWT_SECRET,
+    { expiresIn: 3600 }
+  );
 
   const port = await freePort();
   baseUrl = `http://127.0.0.1:${port}`;
@@ -232,6 +254,36 @@ test("API smoke test", async (t) => {
     });
   });
 
+  await t.test("a non-admin cannot create, edit or delete a build", async () => {
+    const forbidden = {
+      success: false,
+      message: "action réservée aux administrateurs",
+    };
+
+    let r = await api("POST", "/product", {
+      token: memberToken,
+      body: { ...product, name: "PC du membre" },
+    });
+    assert.equal(r.status, 403);
+    assert.deepEqual(r.json, forbidden);
+
+    r = await api("PUT", `/product/${productId}`, {
+      token: memberToken,
+      body: { price: 1 },
+    });
+    assert.equal(r.status, 403);
+    assert.deepEqual(r.json, forbidden);
+
+    r = await api("DELETE", `/product/${productId}`, { token: memberToken });
+    assert.equal(r.status, 403);
+    assert.deepEqual(r.json, forbidden);
+
+    const products = await Product.find({}).lean();
+    assert.equal(products.length, 1);
+    assert.equal(products[0].name, product.name);
+    assert.equal(products[0].price, product.price);
+  });
+
   await t.test("update the product", async () => {
     let r = await api("PUT", `/product/${productId}`, {
       token,
@@ -250,6 +302,95 @@ test("API smoke test", async (t) => {
     assert.equal(r.json.success, true);
     assert.equal(r.json.message, "Un utilisateur a été trouvé.");
     assert.equal(r.json.user.username, USERNAME);
+    assert.equal(r.json.user.admin, true);
+    assert.equal("password" in r.json.user, false);
+  });
+
+  await t.test("an admin can read another account", async () => {
+    const r = await api("GET", `/user/${memberId}`, { token });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.success, true);
+    assert.equal(r.json.user._id, memberId);
+    assert.equal(r.json.user.username, MEMBER_USERNAME);
+    assert.equal("password" in r.json.user, false);
+  });
+
+  await t.test("a user cannot read or change another account", async () => {
+    const forbidden = {
+      success: false,
+      message: "Vous n'avez pas accès à ce compte.",
+    };
+    const adminBefore = await User.findById(userId).lean();
+
+    let r = await api("GET", `/user/${userId}`, { token: memberToken });
+    assert.equal(r.status, 403);
+    assert.deepEqual(r.json, forbidden);
+
+    r = await api("PUT", `/user/${userId}`, {
+      token: memberToken,
+      body: { password: "taken-over" },
+    });
+    assert.equal(r.status, 403);
+    assert.deepEqual(r.json, forbidden);
+
+    const afterUpdate = await User.findById(userId).lean();
+    assert.equal(afterUpdate.password, adminBefore.password);
+  });
+
+  await t.test("a user can read their own account, without the hash", async () => {
+    const r = await api("GET", `/user/${memberId}`, { token: memberToken });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.success, true);
+    assert.equal(r.json.message, "Un utilisateur a été trouvé.");
+    assert.equal(r.json.user.username, MEMBER_USERNAME);
+    assert.equal(r.json.user.admin, false);
+    assert.equal("password" in r.json.user, false);
+  });
+
+  await t.test("changing an account only changes its password", async () => {
+    let r = await api("PUT", `/user/${memberId}`, {
+      token: memberToken,
+      body: { password: MEMBER_NEW_PASSWORD, admin: true, username: "x" },
+    });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, {
+      success: true,
+      message: "Mot de passe mis à jour.",
+    });
+
+    const member = await User.findById(memberId).lean();
+    assert.equal(member.admin, false);
+    assert.equal(member.username, MEMBER_USERNAME);
+    assert.equal(await bcrypt.compare(MEMBER_NEW_PASSWORD, member.password), true);
+
+    // Still not an admin, whatever the token says.
+    r = await api("POST", "/product", {
+      token: memberToken,
+      body: { ...product, name: "PC du membre" },
+    });
+    assert.equal(r.status, 403);
+  });
+
+  await t.test("the new password must be a non-empty string", async () => {
+    const hashBefore = (await User.findById(memberId).lean()).password;
+    for (const body of [
+      {},
+      { password: "" },
+      { password: 123 },
+      { password: { $ne: null } },
+      { password: ["a"] },
+    ]) {
+      const r = await api("PUT", `/user/${memberId}`, {
+        token: memberToken,
+        body,
+      });
+      assert.equal(r.status, 400, JSON.stringify(body));
+      assert.deepEqual(r.json, {
+        success: false,
+        message: "Mot de passe invalide.",
+      });
+    }
+    assert.equal((await User.findById(memberId).lean()).password, hashBefore);
   });
 
   await t.test("change the password, then log in with it", async () => {

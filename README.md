@@ -41,19 +41,19 @@ There is no sign-up route: dashboard accounts are documents of the `users` colle
 
 ### API routes
 
-Protected routes expect the token returned by `/user/login` in the `x-access-token` header.
+Protected routes expect the token returned by `/user/login` in the `x-access-token` header. The "Who may call it" column says which accounts are allowed; the admin right is the `admin` field of the account in the database.
 
-| Method | Path | Token |
+| Method | Path | Who may call it |
 | --- | --- | --- |
-| GET | `/product` | no |
-| GET | `/product/:id` | no |
-| POST | `/product` | yes |
-| PUT | `/product/:id` | yes |
-| DELETE | `/product/:id` | yes |
-| POST | `/user/login` | no |
-| GET | `/user/isloggedin` | yes (answers `success: false` without one) |
-| GET | `/user/:id` | yes |
-| PUT | `/user/:id` | yes |
+| GET | `/product` | anyone, no token |
+| GET | `/product/:id` | anyone, no token |
+| POST | `/product` | an admin |
+| PUT | `/product/:id` | an admin |
+| DELETE | `/product/:id` | an admin |
+| POST | `/user/login` | anyone, no token |
+| GET | `/user/isloggedin` | anyone with a token (answers `success: false` without one) |
+| GET | `/user/:id` | the account's owner or an admin (the answer has no password hash) |
+| PUT | `/user/:id` | the account's owner or an admin; only changes the password (`{ "password": "…" }`) |
 
 All routes share a limit of 10,000 requests per hour per IP address; `/user/login` is also limited to one request every 5 seconds and 10 every 5 minutes.
 
