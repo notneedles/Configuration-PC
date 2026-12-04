@@ -413,6 +413,33 @@ test("API smoke test", async (t) => {
     assert.equal(r.json.success, true);
   });
 
+  await t.test("login refuses missing and non-string values", async () => {
+    const bodies = [
+      { username: USERNAME },
+      { password: NEW_PASSWORD },
+      { username: { $ne: null }, password: NEW_PASSWORD },
+      { username: USERNAME, password: { $ne: null } },
+      { username: [USERNAME], password: [NEW_PASSWORD] },
+      { username: 123, password: 456 },
+    ];
+    for (const body of bodies) {
+      // The login route allows one request per 5 seconds.
+      await sleep(5500);
+      const r = await api("POST", "/user/login", { body });
+      assert.equal(r.status, 400, JSON.stringify(body));
+      assert.deepEqual(r.json, {
+        success: false,
+        message: "Nom d'utilisateur ou mot de passe invalide.",
+      });
+
+      // The server is still running and answering.
+      const next = await api("GET", `/product/${new mongoose.Types.ObjectId()}`);
+      assert.equal(next.status, 404);
+      assert.equal(server.exitCode, null);
+    }
+    assert.doesNotMatch(serverOutput, /Unhandled|UnhandledPromiseRejection/i);
+  });
+
   await t.test("delete the product", async () => {
     let r = await api("DELETE", `/product/${productId}`, { token });
     assert.equal(r.status, 200);

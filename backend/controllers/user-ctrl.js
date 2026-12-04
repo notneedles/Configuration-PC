@@ -18,58 +18,69 @@ const loginUser = async (req, res) => {
       success: false,
       message: msgErrServer,
     });
-  } else {
-    await User.findOne({
-      username: userLoggingIn.username.toLowerCase(),
-    }).then((dbUser) => {
-      if (dbUser) {
-        bcrypt
-          .compare(userLoggingIn.password, dbUser.password)
-          .then((isCorrect) => {
-            if (isCorrect) {
-              const payload = {
-                id: dbUser._id,
-                username: dbUser.username,
-                admin: dbUser.admin,
-              };
+  }
 
-              jwt.sign(
-                payload,
-                process.env.JWT_SECRET,
-                {
-                  expiresIn: 2592000,
-                },
-                (err, token) => {
-                  if (err) {
-                    return res.status(400).json({
-                      success: false,
-                      error: err,
-                      message: msgErrServer,
-                    });
-                  } else {
-                    return res.status(201).json({
-                      success: true,
-                      message: "Vous êtes connecté avec succès.",
-                      token: token,
-                    });
-                  }
-                }
-              );
-            } else {
-              return res.status(401).json({
-                success: false,
-                message: "Mot de passe incorrect.",
-              });
-            }
-          });
-      } else {
-        return res.status(404).json({
-          success: false,
-          message: "Aucun compte trouvé avec ce nom d'utilisateur.",
-        });
-      }
+  const { username, password } = userLoggingIn;
+  if (!isNonEmptyString(username) || !isNonEmptyString(password)) {
+    return res.status(400).json({
+      success: false,
+      message: "Nom d'utilisateur ou mot de passe invalide.",
     });
   }
+
+  let dbUser;
+  let isCorrect;
+  try {
+    dbUser = await User.findOne({ username: username.toLowerCase() });
+    if (dbUser) {
+      isCorrect = await bcrypt.compare(password, dbUser.password);
+    }
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: msgErrServer,
+    });
+  }
+
+  if (!dbUser) {
+    return res.status(404).json({
+      success: false,
+      message: "Aucun compte trouvé avec ce nom d'utilisateur.",
+    });
+  }
+
+  if (!isCorrect) {
+    return res.status(401).json({
+      success: false,
+      message: "Mot de passe incorrect.",
+    });
+  }
+
+  const payload = {
+    id: dbUser._id,
+    username: dbUser.username,
+    admin: dbUser.admin,
+  };
+
+  let token;
+  try {
+    token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: 2592000,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(400).json({
+      success: false,
+      message: msgErrServer,
+    });
+  }
+
+  return res.status(201).json({
+    success: true,
+    message: "Vous êtes connecté avec succès.",
+    token: token,
+  });
 };
 
 const isUserAuth = async (req, res) => {
