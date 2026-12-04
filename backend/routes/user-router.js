@@ -29,7 +29,7 @@ function verifyJWT(req, res, next) {
 
 const loginAccountLimiter_ = rateLimit({
   windowMs: 5 * 1000,
-  max: 1,
+  limit: 1,
   message: {
     success: false,
     message: "Veuillez réessayer dans 5 secondes.",
@@ -39,7 +39,7 @@ const loginAccountLimiter_ = rateLimit({
 });
 const loginAccountLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
-  max: 10,
+  limit: 10,
   message: {
     success: false,
     message: "Veuillez réessayer dans 5 minutes.",

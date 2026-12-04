@@ -15,23 +15,26 @@ module.exports.ensureToken = async function (req, res, next) {
       const id = decoded.id;
 
       if (id) {
-        await User.findById(id, (err, user) => {
-          if (err) {
-            return res.status(400).json({
-              success: false,
-              error: err,
-              message: "erreur d'authentification",
-            });
-          } else if (!user) {
-            return res.status(404).json({
-              success: false,
-              message: "erreur d'authentification",
-            });
-          } else {
-            return next();
-          }
-        })
-          .clone()
+        await User.findById(id)
+          .then(
+            (user) => {
+              if (!user) {
+                return res.status(404).json({
+                  success: false,
+                  message: "erreur d'authentification",
+                });
+              } else {
+                return next();
+              }
+            },
+            (err) => {
+              return res.status(400).json({
+                success: false,
+                error: err,
+                message: "erreur d'authentification",
+              });
+            }
+          )
           .catch((err) => console.log(err));
       } else {
         return res.status(404).json({

@@ -55,27 +55,30 @@ const getProduct = async (req, res) => {
 
   if (id) {
     if (ObjectId.isValid(id)) {
-      await Product.findById(id, (err, product) => {
-        if (err) {
-          return res.status(400).json({
-            success: false,
-            message: msgErrServer,
-            error: err,
-          });
-        } else if (!product) {
-          return res.status(404).json({
-            success: false,
-            message: msgErrProductNotFound,
-          });
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: msgSuccFindProduct,
-            product: product,
-          });
-        }
-      })
-        .clone()
+      await Product.findById(id)
+        .then(
+          (product) => {
+            if (!product) {
+              return res.status(404).json({
+                success: false,
+                message: msgErrProductNotFound,
+              });
+            } else {
+              return res.status(200).json({
+                success: true,
+                message: msgSuccFindProduct,
+                product: product,
+              });
+            }
+          },
+          (err) => {
+            return res.status(400).json({
+              success: false,
+              message: msgErrServer,
+              error: err,
+            });
+          }
+        )
         .catch((err) => console.log(err));
     } else {
       return res.status(400).json({
@@ -84,34 +87,37 @@ const getProduct = async (req, res) => {
       });
     }
   } else {
-    await Product.find({}, (err, products) => {
-      if (err) {
-        return res.status(400).json({
-          success: false,
-          message: msgErrServer,
-          error: err,
-        });
-      } else if (!products.length) {
-        return res.status(404).json({
-          success: false,
-          message: "Il n'y a pas de produit d'enregistré.",
-        });
-      } else {
-        return res.status(200).json({
-          success: true,
-          products,
-          n: products.length,
-          message:
-            products.length +
-            ` ${
-              products.length > 1
-                ? "produits ont été trouvés."
-                : "produit a été trouvé."
-            }`,
-        });
-      }
-    })
-      .clone()
+    await Product.find({})
+      .then(
+        (products) => {
+          if (!products.length) {
+            return res.status(404).json({
+              success: false,
+              message: "Il n'y a pas de produit d'enregistré.",
+            });
+          } else {
+            return res.status(200).json({
+              success: true,
+              products,
+              n: products.length,
+              message:
+                products.length +
+                ` ${
+                  products.length > 1
+                    ? "produits ont été trouvés."
+                    : "produit a été trouvé."
+                }`,
+            });
+          }
+        },
+        (err) => {
+          return res.status(400).json({
+            success: false,
+            message: msgErrServer,
+            error: err,
+          });
+        }
+      )
       .catch((err) => console.log(err));
   }
 };
@@ -121,26 +127,29 @@ const deleteProduct = async (req, res) => {
 
   if (id) {
     if (ObjectId.isValid(id)) {
-      await Product.findByIdAndDelete(id, (err, product) => {
-        if (err) {
-          return res.status(400).json({
-            success: false,
-            message: msgErrServer,
-            error: err,
-          });
-        } else if (!product) {
-          return res.status(404).json({
-            success: false,
-            message: msgErrProductNotFound,
-          });
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: "Produit supprimé.",
-          });
-        }
-      })
-        .clone()
+      await Product.findByIdAndDelete(id)
+        .then(
+          (product) => {
+            if (!product) {
+              return res.status(404).json({
+                success: false,
+                message: msgErrProductNotFound,
+              });
+            } else {
+              return res.status(200).json({
+                success: true,
+                message: "Produit supprimé.",
+              });
+            }
+          },
+          (err) => {
+            return res.status(400).json({
+              success: false,
+              message: msgErrServer,
+              error: err,
+            });
+          }
+        )
         .catch((err) => console.log(err));
     } else {
       return res.status(400).json({
@@ -167,26 +176,29 @@ const editProduct = async (req, res) => {
     });
   } else if (id) {
     if (ObjectId.isValid(id)) {
-      await Product.findByIdAndUpdate(id, data, (err, product) => {
-        if (err) {
-          return res.status(400).json({
-            success: false,
-            message: msgErrServer,
-            error: err,
-          });
-        } else if (!product) {
-          return res.status(404).json({
-            success: false,
-            message: msgErrProductNotFound,
-          });
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: "Produit mis à jour.",
-          });
-        }
-      })
-        .clone()
+      await Product.findByIdAndUpdate(id, data)
+        .then(
+          (product) => {
+            if (!product) {
+              return res.status(404).json({
+                success: false,
+                message: msgErrProductNotFound,
+              });
+            } else {
+              return res.status(200).json({
+                success: true,
+                message: "Produit mis à jour.",
+              });
+            }
+          },
+          (err) => {
+            return res.status(400).json({
+              success: false,
+              message: msgErrServer,
+              error: err,
+            });
+          }
+        )
         .catch((err) => console.log(err));
     } else {
       return res.status(400).json({

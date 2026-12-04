@@ -9,7 +9,7 @@ const msgErrBodyNotFound = 'Requête invalide, il n\'y a pas de "body".';
 const msgSuccFindAccount = "Un utilisateur a été trouvé.";
 const msgErrUserNotFound = "Aucun utilisateur n'a été trouvé.";
 
-require("dotenv").config({ path: "../.env" });
+require("dotenv").config({ path: "../.env", quiet: true });
 
 var max = 999999;
 var min = 100000;
@@ -81,26 +81,29 @@ loginUser = async (req, res) => {
 isUserAuth = async (req, res) => {
   const id = req.user.id;
   if (id) {
-    await User.findById(id, (err, user) => {
-      if (err) {
-        return res.status(200).json({
-          success: false,
-          error: err,
-          message: "Erreur d'authentification.",
-        });
-      } else if (!user) {
-        return res.status(200).json({
-          success: false,
-          message: "Erreur d'authentification.",
-        });
-      } else {
-        return res.status(200).json({
-          success: true,
-          user: req.user,
-        });
-      }
-    })
-      .clone()
+    await User.findById(id)
+      .then(
+        (user) => {
+          if (!user) {
+            return res.status(200).json({
+              success: false,
+              message: "Erreur d'authentification.",
+            });
+          } else {
+            return res.status(200).json({
+              success: true,
+              user: req.user,
+            });
+          }
+        },
+        (err) => {
+          return res.status(200).json({
+            success: false,
+            error: err,
+            message: "Erreur d'authentification.",
+          });
+        }
+      )
       .catch((err) => console.log(err));
   } else {
     return res.status(200).json({
@@ -126,26 +129,29 @@ updateUser = async (req, res) => {
           .catch((err) => console.log(err));
       }
 
-      User.findByIdAndUpdate(id, user, (err, user) => {
-        if (err) {
-          console.log(err);
-          return res.status(500).json({
-            success: false,
-            message: msgErrServer,
-          });
-        } else if (!user) {
-          return res.status(404).json({
-            success: false,
-            message: msgErrUserNotFound,
-          });
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: `Mot de passe mis à jour.`,
-          });
-        }
-      })
-        .clone()
+      User.findByIdAndUpdate(id, user)
+        .then(
+          (user) => {
+            if (!user) {
+              return res.status(404).json({
+                success: false,
+                message: msgErrUserNotFound,
+              });
+            } else {
+              return res.status(200).json({
+                success: true,
+                message: `Mot de passe mis à jour.`,
+              });
+            }
+          },
+          (err) => {
+            console.log(err);
+            return res.status(500).json({
+              success: false,
+              message: msgErrServer,
+            });
+          }
+        )
         .catch((err) => console.log(err));
     } else {
       return res.status(404).json({
@@ -160,27 +166,30 @@ getUser = async (req, res) => {
   const id = req.params.id;
   if (id) {
     if (ObjectId.isValid(id)) {
-      await User.findById(id, (err, user) => {
-        if (err) {
-          return res.status(400).json({
-            success: false,
-            message: msgErrServer,
-            error: err,
-          });
-        } else if (!user) {
-          return res.status(404).json({
-            success: false,
-            message: msgErrUserNotFound,
-          });
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: msgSuccFindAccount,
-            user: user,
-          });
-        }
-      })
-        .clone()
+      await User.findById(id)
+        .then(
+          (user) => {
+            if (!user) {
+              return res.status(404).json({
+                success: false,
+                message: msgErrUserNotFound,
+              });
+            } else {
+              return res.status(200).json({
+                success: true,
+                message: msgSuccFindAccount,
+                user: user,
+              });
+            }
+          },
+          (err) => {
+            return res.status(400).json({
+              success: false,
+              message: msgErrServer,
+              error: err,
+            });
+          }
+        )
         .catch((err) => console.log(err));
     }
   } else {
